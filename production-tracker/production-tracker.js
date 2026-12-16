@@ -14,17 +14,30 @@
       key: 'bio005-tracker-v1', code: 'BIO 005', name: 'BIO 005 Human Physiology', term: 'Spring 2027', unit: 'Module',
       mods: [['1', 'Module 1'], ['2', 'Module 2'], ['3', 'Module 3'], ['4', 'Module 4'], ['5', 'Module 5']],
       label: function (c) { return c.n; },
-      path: [['Watch the video', 'Your cinematic video, 5 to 10 minutes'], ['Play the worksheet', 'Same diagrams: predict, run it, fix it'], ['Fill the notes sheet', 'Printed, while they play'], ['Brain dump in class', 'From memory, then check']],
+      path: [['Prework: walkthrough lecture', 'Video, then the walkthrough: predict, run it, fix it'], ['Note sheet and drawing', 'Completed packet, checked every class'], ['Clinical correlations', 'First class: application lecture on new cases'], ['TBL', 'Second class: that week\'s material'], ['Lab', 'Day 1 circuits, day 2 application lecture']],
+      stages: [['script', 'Script'], ['draft', 'Draft video'], ['rec', 'Recorded'], ['final', 'Final video made'], ['up', 'Uploaded'], ['walk', 'Walkthrough'], ['sheet', 'Note sheet PDF'], ['plan', 'Class plan and key'], ['pkt', 'In module packet']],
       /* Built lessons live in the physiology repo, so these are full links to its GitHub Pages site. */
-      BUILT: { L07: { data: PHYS + 'L07-data.js', lesson: PHYS + 'L07-carriers-pumps-and-vesicles.html', studio: PHYS + 'L07-studio.html', sheet: PHYS + 'sheets/L07-notes-sheet.pdf' } },
+      BUILT: {
+        L07: { data: PHYS + 'L07-data.js', lesson: PHYS + 'L07-carriers-pumps-and-vesicles.html', studio: PHYS + 'L07-studio.html', sheet: PHYS + 'sheets/L07-notes-sheet.pdf' },
+        C004: { data: PHYS + 'C004-data.js', lesson: PHYS + 'C004-feedback-loop-components.html', studio: PHYS + 'C004-studio.html', sheet: PHYS + 'sheets/C004-notes-sheet.pdf' }
+      },
       SEED: {
-        C004: { script: true, doc: 'https://claude.ai/artifact/YVWwDyLb6Yvz4KHT5q2iM3' },
-        C028: { script: true, ws: true }, C030: { script: true, ws: true }, C031: { script: true, ws: true }, C032: { script: true, ws: true }, C033: { script: true, ws: true },
-        C029: { script: true, draft: true, rec: true, final: true, ws: true, file: 'BIO005-L07-M2-sodium-potassium-pump.mp4' }
+        C004: { script: true, walk: true, sheet: true, plan: true, doc: 'https://claude.ai/artifact/YVWwDyLb6Yvz4KHT5q2iM3' },
+        C028: { script: true, draft: true, walk: true }, C030: { script: true, draft: true, walk: true }, C031: { script: true, draft: true, walk: true }, C032: { script: true, draft: true, walk: true }, C033: { script: true, draft: true, walk: true },
+        C029: { script: true, draft: true, rec: true, final: true, walk: true, file: 'BIO005-L07-M2-sodium-potassium-pump.mp4' }
       },
       file: function (c, L, mi) {
         if (mi > -1) return 'BIO005-' + c.lessons[0] + '-M' + (mi + 1) + '-' + slug(L.mechanisms[mi].title) + '.mp4';
         return 'BIO005-' + c.lessons[0] + '-' + c.n + '-' + slug(c.name) + '.mp4';
+      },
+      /* Recording studios: the script with a recorder, one page per video. They live in the physiology repo (lessons/studios). */
+      RECORDERS: {
+        C028: PHYS + 'studios/Physio-Studio-L07-M1-glut-facilitated-diffusion.html',
+        C029: PHYS + 'studios/Physio-Studio-L07-M2-sodium-potassium-pump.html',
+        C030: PHYS + 'studios/Physio-Studio-L07-M3-secondary-active-transport.html',
+        C031: PHYS + 'studios/Physio-Studio-L07-M4-transport-maximum.html',
+        C032: PHYS + 'studios/Physio-Studio-L07-M5-vesicular-transport.html',
+        C033: PHYS + 'studios/Physio-Studio-L07-M6-transepithelial-transport.html'
       },
       linksKey: 'VIDEO_LINKS', linksFile: 'video-links.js', linksWhere: 'Upload it to the lessons folder in solano-physiology-Sp27, replacing the old one.'
     },
@@ -40,6 +53,8 @@
     }
   };
   var STAGES = [['script', 'Script'], ['draft', 'Draft video'], ['rec', 'Recorded'], ['final', 'Final video made'], ['up', 'Uploaded'], ['ws', 'Worksheet']];
+  function stages() { return CUR.stages || STAGES; }
+  function builtFor(n, les) { return CUR.BUILT[n] ? [n, CUR.BUILT[n]] : (CUR.BUILT[les.id] ? [les.id, CUR.BUILT[les.id]] : [les.id, null]); }
 
   var CUR, CK, D, LES, C, S, LD = {}, sel = null, localUrl = null;
   function save() { try { localStorage.setItem(CUR.key, JSON.stringify(S)); } catch (e) { } }
@@ -82,12 +97,15 @@
     C = {}; D.comps.forEach(function (c) { C[c.n] = c; });
     S = null; try { S = JSON.parse(localStorage.getItem(CUR.key)); } catch (e) { }
     if (!S) { S = JSON.parse(JSON.stringify(CUR.SEED)); save(); }
+    if (CUR.stages) { var mig = false; Object.keys(S).forEach(function (n) { var x = S[n]; if (x.ws && !x.walk) { x.walk = true; mig = true; } if (CUR.SEED[n]) Object.keys(CUR.SEED[n]).forEach(function (k) { if (x[k] === undefined) { x[k] = CUR.SEED[n][k]; mig = true; } }); }); Object.keys(CUR.SEED).forEach(function (n) { if (!S[n]) { S[n] = JSON.parse(JSON.stringify(CUR.SEED[n])); mig = true; } }); if (mig) save(); }
     document.getElementById('t-physio').setAttribute('aria-pressed', k === 'physio' ? 'true' : 'false');
     document.getElementById('t-anatomy').setAttribute('aria-pressed', k === 'anatomy' ? 'true' : 'false');
     document.getElementById('eb').textContent = CUR.name + '  ·  ' + CUR.term + '  ·  Production tracker';
     document.title = CUR.code + ' production tracker | Dr. Sharilyn Rennie';
     var path = document.getElementById('path'); path.innerHTML = '';
     CUR.path.forEach(function (p, i) { path.appendChild(h('li', {}, [h('b', { text: ('0' + (i + 1)).slice(-2) }), h('span', { text: p[0] }), h('small', { text: p[1] })])); });
+    var hr = document.getElementById('headrow'); hr.innerHTML = '';
+    [['No.', ''], ['Competency', '']].concat(stages().map(function (p) { return [p[1], 'c']; })).concat([['Status', '']]).forEach(function (x) { hr.appendChild(h('th', { scope: 'col', class: x[1] || null, text: x[0] })); });
     document.getElementById('fmodl').textContent = CUR.unit;
     var fm = document.getElementById('fmod'); fm.innerHTML = '';
     CUR.mods.concat([['all', 'All']]).forEach(function (o) { fm.appendChild(h('option', { value: o[0], text: o[1] })); });
@@ -120,13 +138,15 @@
       var les = LES[c.lessons[0]];
       if (c.lessons[0] !== last) {
         last = c.lessons[0];
-        rows.appendChild(h('tr', { class: 'lesson' }, [h('td', { colspan: 9, text: (les.id.indexOf('LAB-') === 0 ? '' : les.id + '  ·  ') + les.title + '  ·  ' + (les.taught || 'date to set') + (CUR.BUILT[les.id] ? '  ·  worksheet built' : '') })]));
+        rows.appendChild(h('tr', { class: 'lesson' }, [h('td', { colspan: stages().length + 3, text: (les.id.indexOf('LAB-') === 0 ? '' : les.id + '  ·  ') + les.title + '  ·  ' + (les.taught || 'date to set') + (CUR.BUILT[les.id] ? '  ·  walkthrough built' : '') })]));
       }
       var s = st(c.n), stt = status(c.n); counts[stt[1]]++; total++;
       var tr = h('tr', { class: 'row' + (sel === c.n ? ' sel' : ''), 'data-n': c.n });
       tr.appendChild(h('td', {}, [h('button', { class: 'num', type: 'button', text: c.n, 'aria-label': 'Open ' + CUR.label(c) + ', ' + c.name, onclick: function () { pick(c.n); } })]));
-      tr.appendChild(h('td', {}, [h('span', { class: 'nm', text: c.name }), h('br'), h('span', { class: 'tp', text: c.type + (c.lessons.length > 1 ? '  ·  also ' + c.lessons.slice(1).join(', ') : '') })]));
-      STAGES.forEach(function (p) {
+      var rec = CUR.RECORDERS && CUR.RECORDERS[c.n];
+      tr.appendChild(h('td', {}, [h('span', { class: 'nm', text: c.name }), h('br'), h('span', { class: 'tp', text: c.type + (c.lessons.length > 1 ? '  ·  also ' + c.lessons.slice(1).join(', ') : '') }),
+        rec ? h('a', { class: 'recb', href: rec, target: '_blank', rel: 'noopener', 'aria-label': 'Record the video for ' + CUR.label(c) + ' (opens the studio)', text: s.rec ? 'Re-record' : 'Record' }) : null]));
+      stages().forEach(function (p) {
         var cb = h('input', { type: 'checkbox', 'aria-label': p[1] + ', ' + CUR.label(c) });
         cb.checked = !!s[p[0]];
         cb.addEventListener('change', function () { st(c.n)[p[0]] = cb.checked; save(); draw(); if (sel === c.n) pick(c.n, true); });
@@ -142,11 +162,12 @@
   var panel = document.getElementById('panel');
   async function pick(n, quiet) {
     sel = n; Array.prototype.forEach.call(rows.querySelectorAll('tr.row'), function (r) { r.classList.toggle('sel', r.getAttribute('data-n') === n); });
-    var mine = CK, c = C[n], les = LES[c.lessons[0]], B = CUR.BUILT[les.id], L = await loadLesson(les.id);
+    var mine = CK, c = C[n], les = LES[c.lessons[0]], bf = builtFor(n, les), B = bf[1], L = await loadLesson(bf[0]);
     if (mine !== CK) return;
     var mi = mechFor(n, L), m = mi > -1 ? L.mechanisms[mi] : null, s = st(n);
-    if (!s.file) { s.file = CUR.file(c, L, mi); save(); }
-    var studio = B ? B.studio + (mi > -1 ? '?m=' + (mi + 1) : '') : s.studio, lesson = B ? B.lesson + (mi > -1 ? '?m=' + (mi + 1) : '') : s.wsurl;
+    var own = bf[0] === n, q = (!own && mi > -1) ? '?m=' + (mi + 1) : '';
+    if (!s.file) { s.file = CUR.file(c, L, own ? -1 : mi); save(); }
+    var recorder = CUR.RECORDERS && CUR.RECORDERS[n], studio = recorder || (B ? B.studio + q : s.studio), lesson = B ? B.lesson + q : s.wsurl;
     panel.innerHTML = '';
     panel.appendChild(h('p', { class: 'eyebrow', text: CUR.label(c) + '  ·  ' + (les.id.indexOf('LAB-') === 0 ? '' : les.id + ' ') + les.title }));
     panel.appendChild(h('h2', { text: c.name }));
@@ -168,8 +189,8 @@
     var lf = h('input', { type: 'file', accept: 'video/*', hidden: '', 'aria-label': 'Video file' });
     lf.addEventListener('change', function () { var f = lf.files[0]; if (!f) return; if (localUrl) URL.revokeObjectURL(localUrl.url); localUrl = { k: CK + n, url: URL.createObjectURL(f) }; s.file = f.name; s.final = true; save(); draw(); pick(n, true); });
     panel.appendChild(h('div', { class: 'links' }, [
-      studio ? h('a', { class: 'btn', href: studio, target: '_blank', rel: 'noopener', text: 'Open the studio' }) : h('span', { class: 'btn ghost', 'aria-disabled': 'true', text: 'Studio: add its link below' }),
-      lesson ? h('a', { class: 'btn ghost', href: lesson, target: '_blank', rel: 'noopener', text: 'Open the worksheet' }) : h('span', { class: 'btn ghost', 'aria-disabled': 'true', text: 'Worksheet: not built' }),
+      studio ? h('a', { class: 'btn', href: studio, target: '_blank', rel: 'noopener', text: recorder ? 'Record: script and recorder' : 'Open the studio' }) : h('span', { class: 'btn ghost', 'aria-disabled': 'true', text: 'Studio: add its link below' }),
+      lesson ? h('a', { class: 'btn ghost', href: lesson, target: '_blank', rel: 'noopener', text: CUR.stages ? 'Open the walkthrough' : 'Open the worksheet' }) : h('span', { class: 'btn ghost', 'aria-disabled': 'true', text: CUR.stages ? 'Walkthrough: not built' : 'Worksheet: not built' }),
       B && B.sheet ? h('a', { class: 'btn ghost', href: B.sheet, target: '_blank', rel: 'noopener', text: 'Notes sheet' }) : null,
       s.doc ? h('a', { class: 'btn ghost', href: s.doc, target: '_blank', rel: 'noopener', text: 'Script doc' }) : null,
       h('button', { class: 'btn ghost', type: 'button', text: 'Watch a file from this computer', onclick: function () { lf.click(); } }), lf
@@ -178,7 +199,7 @@
     /* stages and fields */
     panel.appendChild(h('h3', { text: 'Where it stands' }));
     var ch = h('div', { class: 'checks' });
-    STAGES.forEach(function (p) {
+    stages().forEach(function (p) {
       var id = 'k-' + p[0], cb = h('input', { type: 'checkbox', id: id }); cb.checked = !!s[p[0]];
       cb.addEventListener('change', function () { s[p[0]] = cb.checked; save(); draw(); pick(n, true); });
       ch.appendChild(h('label', { for: id }, [cb, p[1]]));
@@ -197,7 +218,7 @@
     }
     if (!B) {
       panel.appendChild(field('f-studio', 'Studio page link', s.studio, 'url', function (v) { s.studio = v; }, 'https://...'));
-      panel.appendChild(field('f-ws', 'Worksheet link', s.wsurl, 'url', function (v) { s.wsurl = v; if (v) s.ws = true; }, 'https://...'));
+      panel.appendChild(field('f-ws', CUR.stages ? 'Walkthrough link' : 'Worksheet link', s.wsurl, 'url', function (v) { s.wsurl = v; if (v) s[CUR.stages ? 'walk' : 'ws'] = true; }, 'https://...'));
     }
     panel.appendChild(field('f-notes', 'Notes to self', s.notes, 'text', function (v) { s.notes = v; }));
 
@@ -228,14 +249,19 @@
     row('Draw it from memory', 'Two different drawing prompts');
     panel.appendChild(dl);
 
-    panel.appendChild(h('h3', { text: CK === 'anatomy' ? 'What students use with the video' : 'Worksheet students play after the video' }));
+    panel.appendChild(h('h3', { text: CK === 'anatomy' ? 'What students use with the video' : 'Walkthrough students play after the video' }));
     if (CK === 'anatomy') {
       panel.appendChild(h('div', { class: 'card' }, les.materials && les.materials.length ? [h('p', { text: 'Already built for this lesson:' }), h('ul', { class: 'out' }, les.materials.map(function (x) { return h('li', { text: x }); }))] : [h('p', { text: 'No study materials are listed for this lesson yet.' })]));
     } else {
       panel.appendChild(h('div', { class: 'card' }, m ? [
         h('p', { text: 'Uses the same diagrams as the video. Students predict, run it, write what actually happened, then watch each patient condition.' }),
-        m.lab ? h('p', { text: 'Hands-on activity: ' + ({ cross: 'send oxygen, sodium and glucose across by the right path', rate: 'raise the outside concentration and find which path stops speeding up' }[m.lab] || m.lab) + '.' }) : null
+        m.lab ? h('p', { text: 'Hands-on activity: ' + ({ cross: 'send oxygen, sodium and glucose across by the right path', rate: 'raise the outside concentration and find which path stops speeding up', loops: 'the loop explorer, where students pick loops (blood glucose, temperature, blood pressure and heart rate, CO\u2082) and watch all seven parts fill in' }[m.lab] || m.lab) + '.' }) : null
       ] : [h('p', { text: 'Not built yet. It will follow the L07 pattern: the video\'s diagrams, a prediction, a run, a written fix, and the patient conditions.' })]));
+    }
+    if (CUR.stages) {
+      panel.appendChild(h('h3', { text: 'Everything this competency needs' }));
+      var need = [['script', 'Video script'], ['final', 'Walkthrough lecture video, recorded'], ['walk', 'Walkthrough: predict, run it, fix it, patient conditions'], ['sheet', 'Note sheet PDF: video items, walkthrough items, two practice questions, two drawings'], ['plan', 'Instructor key and clinical correlations plan (kept out of the public repo)'], ['pkt', 'Note sheet added to the module packet']];
+      panel.appendChild(h('ul', { class: 'out' }, need.map(function (x) { return h('li', { text: (s[x[0]] ? 'Done: ' : 'To do: ') + x[1] }); })));
     }
     if (!quiet) panel.scrollTop = 0;
   }

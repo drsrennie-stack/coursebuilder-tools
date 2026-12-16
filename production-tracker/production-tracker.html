@@ -48,6 +48,7 @@ td.c{text-align:center}
 tr.lesson td{background:var(--deep);color:var(--gold);font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:12px 8px 6px}
 tr.row:hover td{background:var(--card)}
 tr.row.sel td{background:var(--card2)}
+.recb{display:table;margin-top:6px;padding:3px 10px;border:1px solid var(--champ);color:var(--champ);font:700 11px/1.4 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border-radius:0}.recb:hover,.recb:focus-visible{background:var(--champ);color:var(--deep)}
 .num{font:inherit;font-weight:800;color:var(--champ);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .nm{font-weight:600}
 .tp{color:var(--dim);font-size:.72rem}
@@ -109,7 +110,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);cursor:poin
   <div class="tablebox" id="tbl" tabindex="-1">
     <table>
       <caption class="skip">Competencies with their production stages</caption>
-      <thead><tr><th scope="col">No.</th><th scope="col">Competency</th><th scope="col" class="c">Script</th><th scope="col" class="c">Draft video</th><th scope="col" class="c">Recorded</th><th scope="col" class="c">Final video made</th><th scope="col" class="c">Uploaded</th><th scope="col" class="c">Worksheet</th><th scope="col">Status</th></tr></thead>
+      <thead><tr id="headrow"><th scope="col">No.</th><th scope="col">Competency</th><th scope="col">Status</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
